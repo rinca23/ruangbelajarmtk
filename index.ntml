@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="id">
+ <head><script>window["__codeletBootstrap__"]=JSON.parse('{"A":"A","B":"20260708-03-9090aba"}');</script><script src="/_sdk/f432b76fb310b513.telemetry_sdk.js" integrity="sha512-9FJQ55EKmmqhyyik8BhrMVfm0+iYYfb8uOlRsjtkxJMEI97qOVEI4PnHohDjQAtvAep0IOEpdQ64eki0sz62ug=="></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Petualangan Matematika</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <style>
+        * { box-sizing: border-box; }
+        body { font-family: 'DM Sans', sans-serif; margin: 0; }
+        .timer-display {
+            font-variant-numeric: tabular-nums;
+            min-width: 5.5ch;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            white-space: nowrap;
+            flex-shrink: 0;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 0.375rem;
+            background: rgba(255,255,255,0.15);
+        }
+        .activity-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1rem;
+            background: #4f46e5;
+            color: #fff;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .activity-header .title { font-weight: 700; font-size: 1.1rem; }
+        .activity-header .progress { font-size: 0.875rem; opacity: 0.9; }
+        .activity-header .spacer { flex: 1; }
+        .question-area { padding: 1.5rem 1rem; }
+        .answer-area { padding: 0 1rem 1rem; }
+        .action-area { padding: 0.75rem 1rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+        .btn { padding: 0.6rem 1.2rem; border-radius: 0.5rem; font-weight: 600; border: none; cursor: pointer; font-size: 0.95rem; }
+        .btn-primary { background: #4f46e5; color: #fff; }
+        .btn-secondary { background: #e5e7eb; color: #374151; }
+        .btn-success { background: #10b981; color: #fff; }
+        .choice-btn { display: block; width: 100%; text-align: left; padding: 0.75rem 1rem; margin-bottom: 0.5rem; border-radius: 0.5rem; border: 2px solid #e5e7eb; background: #fff; cursor: pointer; font-size: 1rem; transition: border-color 0.15s; }
+        .choice-btn.selected { border-color: #4f46e5; background: #eef2ff; }
+        .choice-btn.correct { border-color: #10b981; background: #d1fae5; }
+        .choice-btn.wrong { border-color: #ef4444; background: #fee2e2; }
+        .screen { display: none; }
+        .screen.active { display: block; }
+        .card { background: #fff; border-radius: 1rem; box-shadow: 0 2px 12px rgba(0,0,0,0.08); padding: 1.5rem; margin-bottom: 1rem; }
+        .profile-card { cursor: pointer; text-align: center; padding: 2rem 1rem; transition: transform 0.15s; }
+        .profile-card:hover { transform: scale(1.03); }
+        .game-card { cursor: pointer; transition: transform 0.15s; }
+        .game-card:hover { transform: scale(1.02); }
+        .stars { color: #f59e0b; }
+        .drag-item { display: inline-block; padding: 0.5rem 1rem; margin: 0.25rem; border-radius: 0.5rem; background: #dbeafe; border: 2px solid #93c5fd; cursor: grab; font-weight: 600; user-select: none; }
+        .drag-item.dragging { opacity: 0.5; }
+        .drop-zone { min-height: 3rem; border: 2px dashed #d1d5db; border-radius: 0.5rem; padding: 0.5rem; display: flex; flex-wrap: wrap; gap: 0.25rem; align-items: center; justify-content: center; }
+        .drop-zone.over { border-color: #4f46e5; background: #eef2ff; }
+        .feedback { padding: 0.75rem 1rem; border-radius: 0.5rem; margin: 0.5rem 1rem; font-weight: 500; }
+        .feedback.correct { background: #d1fae5; color: #065f46; }
+        .feedback.wrong { background: #fee2e2; color: #991b1b; }
+        .help-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 50; padding: 1rem; }
+        .help-modal.show { display: flex; }
+        .help-content { background: #fff; border-radius: 1rem; padding: 1.5rem; max-width: 400px; width: 100%; }
+        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 1rem; padding: 1rem; }
+        .progress-bar { height: 0.5rem; background: #e5e7eb; border-radius: 9999px; overflow: hidden; }
+        .progress-fill { height: 100%; background: #4f46e5; border-radius: 9999px; transition: width 0.3s; }
+        .number-input { font-size: 1.5rem; padding: 0.75rem 1rem; border: 2px solid #d1d5db; border-radius: 0.5rem; width: 100%; max-width: 200px; text-align: center; font-weight: 700; }
+        .number-input:focus { border-color: #4f46e5; outline: none; box-shadow: 0 0 0 3px rgba(79,70,229,0.2); }
+        @media (max-width: 480px) {
+            .activity-header { font-size: 0.9rem; gap: 0.5rem; }
+            .timer-display { font-size: 0.875rem; min-width: 5ch; }
+        }
+    </style>
+  <script src="/_sdk/0179d719c431a79e.data_sdk.js" type="text/javascript" integrity="sha512-OsRvJkI5GkC3MJQcgotQYotpzrMSX415GiKKgvYdxQEEkzD/fdchShO2FMSy0PJr/tiINMXOk5Vl2zAgg6bUiA=="></script>
+  <script src="/_sdk/0b3af1c300e720aa.resizing_sdk.js" type="text/javascript" integrity="sha512-nX1P6oXZmEY5wCI2lUVg3BwKu1cr0yi+ZpXgZ0Yn90vkSwvpmyzBMvOyD6VLJUtBwFI2dSrw1b6OvORxSggw3w=="></script>
+ </head>
+ <body data-template-id="__page-root" class="min-h-screen"><!-- SCREEN: Profile Selection -->
+  <div id="screen-profiles" class="screen active">
+   <header class="p-4 text-center" style="background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff;">
+    <h1 data-template-id="app-title" class="canva-text text-2xl font-bold mb-1"></h1>
+    <p data-template-id="app-subtitle" class="canva-text opacity-90"></p>
+   </header>
+   <div class="p-4">
+    <h2 data-template-id="select-profile-title" class="canva-text text-lg font-bold mb-4 text-center"></h2>
+    <div class="dashboard-grid" id="profiles-grid"></div>
+    <div class="text-center mt-4"><button data-template-id="add-profile-btn" class="canva-button btn btn-secondary" onclick="showAddProfile()"></button>
+    </div>
+    <div id="add-profile-form" class="card mt-4" style="display:none;"><label data-template-id="name-label" class="canva-text block font-semibold mb-1" for="new-profile-name"></label> <input id="new-profile-name" type="text" class="number-input w-full text-base" maxlength="20">
+     <div class="flex gap-2 mt-3"><button data-template-id="save-profile-btn" class="canva-button btn btn-primary" onclick="saveProfile()"></button> <button data-template-id="cancel-profile-btn" class="canva-button btn btn-secondary" onclick="hideAddProfile()"></button>
+     </div>
+    </div>
+   </div>
+   <footer class="p-4 text-center"><button data-template-id="teacher-btn" class="canva-button btn btn-secondary" onclick="showTeacher()"></button>
+   </footer>
+  </div><!-- SCREEN: Main Menu -->
+  <div id="screen-menu" class="screen">
+   <header class="p-4" style="background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff;">
+    <div class="flex items-center gap-3"><button onclick="goProfiles()" class="p-1"><i data-lucide="arrow-left" style="width:20px;height:20px;"></i></button>
+     <div>
+      <h2 data-template-id="menu-greeting" class="canva-text font-bold"></h2>
+      <p id="menu-player-name" class="text-sm opacity-90"></p>
+     </div>
+     <div class="spacer" style="flex:1;"></div>
+     <div id="menu-stars" class="stars font-bold"></div>
+    </div>
+   </header>
+   <div class="p-4">
+    <h3 data-template-id="menu-choose" class="canva-text font-bold text-lg mb-3"></h3>
+    <div class="dashboard-grid">
+     <div class="card game-card" onclick="startExercise()">
+      <div class="text-3xl mb-2">
+       📝
+      </div>
+      <h4 data-template-id="menu-exercise" class="canva-text font-bold"></h4>
+      <p data-template-id="menu-exercise-desc" class="canva-text text-sm text-gray-500 mt-1"></p>
+     </div>
+     <div class="card game-card" onclick="startGame('bubble')">
+      <div class="text-3xl mb-2">
+       🫧
+      </div>
+      <h4 data-template-id="menu-bubble" class="canva-text font-bold"></h4>
+      <p data-template-id="menu-bubble-desc" class="canva-text text-sm text-gray-500 mt-1"></p>
+     </div>
+     <div class="card game-card" onclick="startGame('puzzle')">
+      <div class="text-3xl mb-2">
+       🧩
+      </div>
+      <h4 data-template-id="menu-puzzle" class="canva-text font-bold"></h4>
+      <p data-template-id="menu-puzzle-desc" class="canva-text text-sm text-gray-500 mt-1"></p>
+     </div>
+     <div class="card game-card" onclick="startQuiz()">
+      <div class="text-3xl mb-2">
+       🏆
+      </div>
+      <h4 data-template-id="menu-quiz" class="canva-text font-bold"></h4>
+      <p data-template-id="menu-quiz-desc" class="canva-text text-sm text-gray-500 mt-1"></p>
+     </div>
+    </div>
+   </div>
+  </div><!-- SCREEN: Exercise -->
+  <div id="screen-exercise" class="screen">
+   <div class="activity-header"><button onclick="exitActivity()" class="p-1"><i data-lucide="x" style="width:18px;height:18px;"></i></button> <span class="title" data-template-id="exercise-title"></span> <span class="progress" id="exercise-progress"></span> <span class="spacer"></span> <span class="timer-display" id="exercise-timer" aria-label="Waktu berjalan" aria-live="off">00:00</span>
+   </div>
+   <div class="progress-bar mx-4 mt-3">
+    <div class="progress-fill" id="exercise-progress-bar"></div>
+   </div>
+   <div id="exercise-question-area" class="question-area"></div>
+   <div id="exercise-answer-area" class="answer-area"></div>
+   <div id="exercise-feedback" class="feedback" style="display:none;"></div>
+   <div class="action-area"><button data-template-id="check-btn" class="canva-button btn btn-primary" onclick="checkExercise()"></button> <button data-template-id="help-btn" class="canva-button btn btn-secondary" onclick="showHelp()"></button> <span style="flex:1;"></span> <button data-template-id="next-btn" class="canva-button btn btn-success" onclick="nextExercise()" style="display:none;" id="exercise-next-btn"></button>
+   </div>
+  </div><!-- SCREEN: Game -->
+  <div id="screen-game" class="screen">
+   <div class="activity-header"><button onclick="exitActivity()" class="p-1"><i data-lucide="x" style="width:18px;height:18px;"></i></button> <span class="title" id="game-title"></span> <span class="progress" id="game-score"></span> <span class="spacer"></span> <span class="timer-display" id="game-timer" aria-label="Waktu berjalan" aria-live="off">00:00</span>
+   </div>
+   <div id="game-area" class="p-4"></div>
+  </div><!-- SCREEN: Quiz -->
+  <div id="screen-quiz" class="screen">
+   <div class="activity-header"><button onclick="exitActivity()" class="p-1"><i data-lucide="x" style="width:18px;height:18px;"></i></button> <span class="title" data-template-id="quiz-title"></span> <span class="progress" id="quiz-progress"></span> <span class="spacer"></span> <span class="timer-display" id="quiz-timer" aria-label="Waktu berjalan" aria-live="off">00:00</span>
+   </div>
+   <div class="progress-bar mx-4 mt-3">
+    <div class="progress-fill" id="quiz-progress-bar"></div>
+   </div>
+   <div id="quiz-question-area" class="question-area"></div>
+   <div id="quiz-answer-area" class="answer-area"></div>
+   <div id="quiz-feedback" class="feedback" style="display:none;"></div>
+   <div class="action-area"><button data-template-id="quiz-check-btn" class="canva-button btn btn-primary" onclick="checkQuiz()"></button> <button data-template-id="quiz-help-btn" class="canva-button btn btn-secondary" onclick="showHelp()"></button> <span style="flex:1;"></span> <button data-template-id="quiz-next-btn" class="canva-button btn btn-success" onclick="nextQuiz()" style="display:none;" id="quiz-next-btn"></button>
+   </div>
+  </div><!-- SCREEN: Results -->
+  <div id="screen-results" class="screen">
+   <div class="p-4 text-center">
+    <div class="text-5xl mb-4">
+     🎉
+    </div>
+    <h2 data-template-id="results-title" class="canva-text text-2xl font-bold mb-2"></h2>
+    <div id="results-content" class="card text-left"></div><button data-template-id="results-back-btn" class="canva-button btn btn-primary mt-4" onclick="goMenu()"></button>
+   </div>
+  </div><!-- SCREEN: Teacher -->
+  <div id="screen-teacher" class="screen">
+   <header class="p-4" style="background: #1e293b; color: #fff;">
+    <div class="flex items-center gap-3"><button onclick="goProfiles()" class="p-1"><i data-lucide="arrow-left" style="width:20px;height:20px;"></i></button>
+     <h2 data-template-id="teacher-title" class="canva-text font-bold"></h2>
+    </div>
+   </header>
+   <div class="p-4" id="teacher-content"></div>
+  </div><!-- Help Modal -->
+  <div class="help-modal" id="help-modal">
+   <div class="help-content">
+    <h3 data-template-id="help-title" class="canva-text font-bold text-lg mb-3"></h3>
+    <p id="help-text" class="text-gray-600 mb-4"></p><button data-template-id="help-close-btn" class="canva-button btn btn-primary w-full" onclick="closeHelp()"></button>
+   </div>
+  </div>
+  <script src="/_sdk/719055fef2a85d14.editing_sdk.js" integrity="sha512-kFqrdGgIiTOsu307feB5Cy3JVP9IayftsmCIZ0csxYBGuBmJQPhyvcnmKR8F0fTW97h5s1gAvz3SumI8zJ6OxQ=="></script>
+  <script>
+// ============ TIMER MODULE (ISOLATED) ============
+const Timer = (() => {
+    let intervalId = null;
+    let startTimestamp = 0;
+    let elapsedBeforePause = 0;
+    let currentElRef = null;
+    let running = false;
+
+    function formatTime(totalSeconds) {
+        const h = Math.floor(totalSeconds / 3600);
+        const m = Math.floor((totalSeconds % 3600) / 60);
+        const s = totalSeconds % 60;
+        const mm = String(m).padStart(2, '0');
+        const ss = String(s).padStart(2, '0');
+        if (h > 0) return String(h).padStart(2, '0') + ':' + mm + ':' + ss;
+        return mm + ':' + ss;
+    }
+
+    function updateDisplay() {
+        if (!currentElRef || !running) return;
+        const elapsed = elapsedBeforePause + Math.floor((Date.now() - startTimestamp) / 1000);
+        currentElRef.textContent = formatTime(elapsed);
+    }
+
+    function start(elementId) {
+        stop();
+        currentElRef = document.getElementById(elementId);
+        if (!currentElRef) return;
+        elapsedBeforePause = 0;
+        startTimestamp = Date.now();
+        running = true;
+        currentElRef.textContent = '00:00';
+        intervalId = setInterval(updateDisplay, 1000);
+    }
+
+    function stop() {
+        if (intervalId) { clearInterval(intervalId); intervalId = null; }
+        running = false;
+    }
+
+    function getElapsed() {
+        if (!running) return elapsedBeforePause;
+        return elapsedBeforePause + Math.floor((Date.now() - startTimestamp) / 1000);
+    }
+
+    // Handle visibility change
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && running) updateDisplay();
+    });
+
+    return { start, stop, getElapsed, formatTime };
+})();
+
+// ============ STATE ============
+let profiles = JSON.parse(localStorage.getItem('pm_profiles') || '[]');
+let currentProfile = null;
+let exerciseQuestions = [];
+let exerciseIndex = 0;
+let exerciseCorrect = 0;
+let quizQuestions = [];
+let quizIndex = 0;
+let quizCorrect = 0;
+let quizAnswers = [];
+let gameState = {};
+
+// ============ NAVIGATION ============
+function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + id).classList.add('active');
+}
+
+function goProfiles() { Timer.stop(); showScreen('profiles'); renderProfiles(); }
+function goMenu() { Timer.stop(); showScreen('menu'); renderMenu(); }
+function exitActivity() { Timer.stop(); goMenu(); }
+function showTeacher() { showScreen('teacher'); renderTeacher(); }
+
+// ============ PROFILES ============
+function renderProfiles() {
+    const grid = document.getElementById('profiles-grid');
+    grid.innerHTML = '';
+    profiles.forEach((p, i) => {
+        const div = document.createElement('div');
+        div.className = 'card profile-card';
+        div.innerHTML = `<div class="text-3xl mb-2">${p.avatar || '🧒'}</div><div class="font-bold">${esc(p.name)}</div><div class="stars text-sm">⭐ ${p.stars || 0}</div>`;
+        div.onclick = () => { currentProfile = i; goMenu(); };
+        grid.appendChild(div);
+    });
+}
+
+function showAddProfile() { document.getElementById('add-profile-form').style.display = 'block'; }
+function hideAddProfile() { document.getElementById('add-profile-form').style.display = 'none'; }
+function saveProfile() {
+    const name = document.getElementById('new-profile-name').value.trim();
+    if (!name) return;
+    const avatars = ['🧒','👦','👧','🧒🏽','👦🏻','👧🏾'];
+    profiles.push({ name, avatar: avatars[profiles.length % avatars.length], stars: 0, history: [] });
+    localStorage.setItem('pm_profiles', JSON.stringify(profiles));
+    document.getElementById('new-profile-name').value = '';
+    hideAddProfile();
+    renderProfiles();
+}
+
+// ============ MENU ============
+function renderMenu() {
+    const p = profiles[currentProfile];
+    document.getElementById('menu-player-name').textContent = p.name;
+    document.getElementById('menu-stars').textContent = '⭐ ' + (p.stars || 0);
+}
+
+// ============ QUESTION GENERATION ============
+function genAdd(max) { const a = randInt(1, max), b = randInt(1, max); return { q: `${a} + ${b} = ?`, a: a + b, hint: 'Jumlahkan kedua angka.' }; }
+function genSub(max) { const a = randInt(2, max), b = randInt(1, a); return { q: `${a} - ${b} = ?`, a: a - b, hint: 'Kurangkan angka kedua dari angka pertama.' }; }
+function genMul(max) { const a = randInt(2, max), b = randInt(2, 10); return { q: `${a} × ${b} = ?`, a: a * b, hint: 'Kalikan kedua angka.' }; }
+function genDiv() { const b = randInt(2, 10), a = b * randInt(2, 10); return { q: `${a} ÷ ${b} = ?`, a: a / b, hint: 'Bagi angka pertama dengan angka kedua.' }; }
+function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+function generateQuestions(count, types) {
+    const qs = [];
+    const gens = { add: () => genAdd(50), sub: () => genSub(50), mul: () => genMul(12), div: genDiv };
+    for (let i = 0; i < count; i++) {
+        const t = types[i % types.length];
+        qs.push(gens[t]());
+    }
+    return qs;
+}
+
+function generateChoices(answer) {
+    const choices = [answer];
+    while (choices.length < 4) {
+        const c = answer + randInt(-5, 5);
+        if (c !== answer && c >= 0 && !choices.includes(c)) choices.push(c);
+    }
+    return choices.sort(() => Math.random() - 0.5);
+}
+
+// ============ EXERCISE ============
+function startExercise() {
+    exerciseQuestions = generateQuestions(10, ['add', 'sub', 'mul', 'div']);
+    exerciseIndex = 0;
+    exerciseCorrect = 0;
+    showScreen('exercise');
+    Timer.start('exercise-timer');
+    renderExerciseQuestion();
+}
+
+function renderExerciseQuestion() {
+    const q = exerciseQuestions[exerciseIndex];
+    document.getElementById('exercise-progress').textContent = `${exerciseIndex + 1}/10`;
+    document.getElementById('exercise-progress-bar').style.width = ((exerciseIndex + 1) / 10 * 100) + '%';
+    document.getElementById('exercise-question-area').innerHTML = `<div class="card"><p class="text-2xl font-bold text-center">${esc(q.q)}</p></div>`;
+    document.getElementById('exercise-answer-area').innerHTML = `<input type="number" id="exercise-input" class="number-input" placeholder="?" inputmode="numeric">`;
+    document.getElementById('exercise-feedback').style.display = 'none';
+    document.getElementById('exercise-next-btn').style.display = 'none';
+    setTimeout(() => { const inp = document.getElementById('exercise-input'); if (inp) inp.focus(); }, 50);
+}
+
+function checkExercise() {
+    const inp = document.getElementById('exercise-input');
+    if (!inp || inp.value === '') return;
+    const q = exerciseQuestions[exerciseIndex];
+    const fb = document.getElementById('exercise-feedback');
+    if (parseInt(inp.value) === q.a) {
+        fb.textContent = '✅ Benar! Hebat!';
+        fb.className = 'feedback correct';
+        exerciseCorrect++;
+    } else {
+        fb.textContent = `❌ Jawaban yang benar: ${q.a}`;
+        fb.className = 'feedback wrong';
+    }
+    fb.style.display = 'block';
+    document.getElementById('exercise-next-btn').style.display = 'inline-block';
+}
+
+function nextExercise() {
+    exerciseIndex++;
+    if (exerciseIndex >= exerciseQuestions.length) {
+        finishActivity('exercise', exerciseCorrect, exerciseQuestions.length);
+    } else {
+        renderExerciseQuestion();
+    }
+}
+
+// ============ QUIZ ============
+function startQuiz() {
+    quizQuestions = generateQuestions(5, ['add', 'sub', 'mul']);
+    quizQuestions.forEach(q => q.choices = generateChoices(q.a));
+    quizIndex = 0;
+    quizCorrect = 0;
+    quizAnswers = [];
+    showScreen('quiz');
+    Timer.start('quiz-timer');
+    renderQuizQuestion();
+}
+
+function renderQuizQuestion() {
+    const q = quizQuestions[quizIndex];
+    document.getElementById('quiz-progress').textContent = `${quizIndex + 1}/5`;
+    document.getElementById('quiz-progress-bar').style.width = ((quizIndex + 1) / 5 * 100) + '%';
+    document.getElementById('quiz-question-area').innerHTML = `<div class="card"><p class="text-2xl font-bold text-center">${esc(q.q)}</p></div>`;
+    const aa = document.getElementById('quiz-answer-area');
+    aa.innerHTML = '';
+    q.choices.forEach(c => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.textContent = c;
+        btn.type = 'button';
+        btn.onclick = () => selectQuizChoice(btn, c);
+        aa.appendChild(btn);
+    });
+    document.getElementById('quiz-feedback').style.display = 'none';
+    document.getElementById('quiz-next-btn').style.display = 'none';
+}
+
+let quizSelected = null;
+function selectQuizChoice(btn, val) {
+    document.querySelectorAll('#quiz-answer-area .choice-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    quizSelected = val;
+}
+
+function checkQuiz() {
+    if (quizSelected === null) return;
+    const q = quizQuestions[quizIndex];
+    const fb = document.getElementById('quiz-feedback');
+    const btns = document.querySelectorAll('#quiz-answer-area .choice-btn');
+    btns.forEach(b => {
+        b.disabled = true;
+        if (parseInt(b.textContent) === q.a) b.classList.add('correct');
+        if (b.classList.contains('selected') && parseInt(b.textContent) !== q.a) b.classList.add('wrong');
+    });
+    if (quizSelected === q.a) {
+        fb.textContent = '✅ Benar!'; fb.className = 'feedback correct'; quizCorrect++;
+    } else {
+        fb.textContent = `❌ Jawaban: ${q.a}`; fb.className = 'feedback wrong';
+    }
+    fb.style.display = 'block';
+    document.getElementById('quiz-next-btn').style.display = 'inline-block';
+    quizAnswers.push(quizSelected);
+    quizSelected = null;
+}
+
+function nextQuiz() {
+    quizIndex++;
+    if (quizIndex >= quizQuestions.length) {
+        finishActivity('quiz', quizCorrect, quizQuestions.length);
+    } else {
+        renderQuizQuestion();
+    }
+}
+
+// ============ GAMES ============
+function startGame(type) {
+    showScreen('game');
+    Timer.start('game-timer');
+    if (type === 'bubble') startBubbleGame();
+    else startPuzzleGame();
+}
+
+function startBubbleGame() {
+    document.getElementById('game-title').textContent = '🫧 Bubble Pop';
+    gameState = { score: 0, total: 10, answered: 0 };
+    renderBubbleRound();
+}
+
+function renderBubbleRound() {
+    if (gameState.answered >= gameState.total) { finishActivity('game', gameState.score, gameState.total); return; }
+    document.getElementById('game-score').textContent = `Skor: ${gameState.score}/${gameState.total}`;
+    const q = genAdd(20);
+    const choices = generateChoices(q.a);
+    const area = document.getElementById('game-area');
+    area.innerHTML = `<div class="card text-center"><p class="text-2xl font-bold mb-4">${esc(q.q)}</p><div class="flex flex-wrap justify-center gap-3" id="bubble-choices"></div></div>`;
+    const container = document.getElementById('bubble-choices');
+    choices.forEach(c => {
+        const b = document.createElement('button');
+        b.className = 'btn text-lg';
+        b.style.cssText = 'border-radius:50%;width:60px;height:60px;background:#dbeafe;border:2px solid #93c5fd;';
+        b.textContent = c;
+        b.type = 'button';
+        b.onclick = () => {
+            gameState.answered++;
+            if (c === q.a) gameState.score++;
+            renderBubbleRound();
+        };
+        container.appendChild(b);
+    });
+}
+
+function startPuzzleGame() {
+    document.getElementById('game-title').textContent = '🧩 Puzzle Angka';
+    gameState = { score: 0, total: 5, answered: 0 };
+    renderPuzzleRound();
+}
+
+function renderPuzzleRound() {
+    if (gameState.answered >= gameState.total) { finishActivity('game', gameState.score, gameState.total); return; }
+    document.getElementById('game-score').textContent = `Skor: ${gameState.score}/${gameState.total}`;
+    const q = genMul(10);
+    const parts = q.q.replace(' = ?', '').split(' × ');
+    const area = document.getElementById('game-area');
+    area.innerHTML = `
+        <div class="card text-center">
+            <p class="text-lg mb-3">Seret angka yang benar ke kotak:</p>
+            <p class="text-2xl font-bold mb-4">${parts[0]} × ${parts[1]} = <span class="drop-zone inline-flex" id="puzzle-drop" style="min-width:60px;min-height:40px;display:inline-flex;vertical-align:middle;"></span></p>
+            <div id="puzzle-items" class="mt-4"></div>
+        </div>`;
+    const choices = generateChoices(q.a);
+    const itemsDiv = document.getElementById('puzzle-items');
+    choices.forEach(c => {
+        const span = document.createElement('span');
+        span.className = 'drag-item';
+        span.textContent = c;
+        span.draggable = true;
+        span.dataset.val = c;
+        span.ondragstart = e => { e.dataTransfer.setData('text/plain', c); span.classList.add('dragging'); };
+        span.ondragend = () => span.classList.remove('dragging');
+        // Touch support
+        span.ontouchstart = () => { gameState.touchVal = c; span.classList.add('dragging'); };
+        span.ontouchend = () => { span.classList.remove('dragging'); };
+        span.onclick = () => { handlePuzzleDrop(c, q.a); };
+        itemsDiv.appendChild(span);
+    });
+    const drop = document.getElementById('puzzle-drop');
+    drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+    drop.ondragleave = () => drop.classList.remove('over');
+    drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); handlePuzzleDrop(parseInt(e.dataTransfer.getData('text/plain')), q.a); };
+}
+
+function handlePuzzleDrop(val, answer) {
+    gameState.answered++;
+    if (val === answer) gameState.score++;
+    setTimeout(renderPuzzleRound, 300);
+}
+
+// ============ RESULTS ============
+function finishActivity(type, correct, total) {
+    Timer.stop();
+    const elapsed = Timer.getElapsed();
+    const stars = correct === total ? 3 : correct >= total * 0.7 ? 2 : correct >= total * 0.4 ? 1 : 0;
+    profiles[currentProfile].stars = (profiles[currentProfile].stars || 0) + stars;
+    profiles[currentProfile].history = profiles[currentProfile].history || [];
+    profiles[currentProfile].history.push({ type, correct, total, time: elapsed, date: new Date().toISOString() });
+    localStorage.setItem('pm_profiles', JSON.stringify(profiles));
+
+    showScreen('results');
+    const rc = document.getElementById('results-content');
+    rc.innerHTML = `
+        <p class="text-center text-4xl mb-3">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</p>
+        <p><strong>Benar:</strong> ${correct}/${total}</p>
+        <p><strong>Waktu:</strong> ${Timer.formatTime(elapsed)}</p>
+        <p><strong>Bintang:</strong> +${stars}</p>
+    `;
+}
+
+// ============ HELP ============
+function showHelp() {
+    let hint = 'Coba pikirkan langkah demi langkah.';
+    if (document.getElementById('screen-exercise').classList.contains('active') && exerciseQuestions[exerciseIndex]) {
+        hint = exerciseQuestions[exerciseIndex].hint;
+    } else if (document.getElementById('screen-quiz').classList.contains('active') && quizQuestions[quizIndex]) {
+        hint = quizQuestions[quizIndex].hint;
+    }
+    document.getElementById('help-text').textContent = hint;
+    document.getElementById('help-modal').classList.add('show');
+}
+function closeHelp() { document.getElementById('help-modal').classList.remove('show'); }
+
+// ============ TEACHER DASHBOARD ============
+function renderTeacher() {
+    const tc = document.getElementById('teacher-content');
+    if (!profiles.length) { tc.innerHTML = '<p class="text-gray-500">Belum ada profil siswa.</p>'; return; }
+    tc.innerHTML = profiles.map(p => `
+        <div class="card mb-3">
+            <h4 class="font-bold">${p.avatar} ${esc(p.name)} <span class="stars">⭐${p.stars||0}</span></h4>
+            <p class="text-sm text-gray-500">Aktivitas: ${(p.history||[]).length}</p>
+        </div>
+    `).join('');
+}
+
+// ============ INIT ============
+renderProfiles();
+lucide.createIcons();
+</script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a17c3404507efd38',t:'MTc4MzQ4MzQ0OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
